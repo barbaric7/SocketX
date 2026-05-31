@@ -49,7 +49,13 @@ public class ClientHandler implements Runnable {
                     case PRIVATE       -> handlePrivate(msg);
                     case FILE_REQUEST  -> handleFileTransfer(msg);
                     case CHAT_HISTORY  -> sendChatHistory(msg);
-                    case USER_LIST     -> send(new Message(Type.USER_LIST, "Server", null, String.join(",", clients.keySet())));
+                    case USER_LIST     -> {
+                        String userListCsv;
+                        synchronized (clients) {
+                            userListCsv = String.join(",", clients.keySet());
+                        }
+                        send(new Message(Type.USER_LIST, "Server", null, userListCsv));
+                    }
                     case LOGOUT        -> { disconnect(); return; }
                     default            -> {}
                 }
